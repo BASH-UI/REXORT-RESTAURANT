@@ -1,5 +1,6 @@
 
 const express = require("express");
+const supabase = require("./supabaseClient");
 
 const app = express();
 const PORT = 3000;
@@ -16,6 +17,14 @@ app.get("/api/health", (req, res) => {
         message: "Rexort Restaurant backend is running!"
     });
 });
+console.log("Menu route registered");
+// Get menu items from Supabase
+app.get("/api/menu", (req, res) => {
+    res.json({
+        message: "Menu route is working!"
+    });
+});
+
 
 // Start the server
 app.listen(PORT, () => {
