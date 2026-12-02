@@ -21,6 +21,7 @@ The project was developed as a practical learning experience to understand front
 - Orders and order items stored in Supabase.
 
 
+
 ## Technologies Used
 
 ### Frontend
@@ -35,10 +36,11 @@ The project was developed as a practical learning experience to understand front
 ### Database
 - Supabase (PostgreSQL)
 
-### Development Tools
+### Development and Deployment Tools
 - Visual Studio Code
-- Git and GitHub
-- Live Server
+- Git
+- GitHub
+- Render
 
 
 ## How It Works
@@ -118,3 +120,8 @@ npm start
 Visit:
 
 http://localhost:3000
+
+
+## Live Demo
+
+Visit the website: https://rexort-restaurant.onrender.com
