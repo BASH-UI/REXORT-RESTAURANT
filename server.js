@@ -4,7 +4,7 @@ const supabase = require("./supabaseClient");
 const supabaseAdmin = require("./supabaseAdmin");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 // Allow our server to understand JSON data
 app.use(express.json());
