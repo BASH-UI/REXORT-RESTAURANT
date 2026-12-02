@@ -22,37 +22,42 @@ menuToggle.addEventListener("click", function () {
 let cart = [];
 
 // SELECT ALL ADD TO CART BUTTONS
-const cartButtons = document.querySelectorAll(".add-to-cart");
+// SELECT ALL ADD TO CART BUTTONS
+
+ const menuContainer= document.getElementById("menu-container");
+
+menuContainer.addEventListener("click", function(event) {
+    if (event.target.classList.contains("add-to-cart")) {
+        const button = event.target;
+
+        const foodName = button.dataset.name;
+        const foodPrice = Number(button.dataset.price);
+
+        const existingItem = cart.find(function(item) {
+    return item.id === button.closest(".menu-card").dataset.id;
+});
+
+        if (existingItem) {
+            existingItem.quantity++;
+        } else {
+       cart.push({
+    id: button.closest(".menu-card").dataset.id,
+    name: foodName,
+    price: foodPrice,
+    quantity: 1
+});
+        }
+
+        displayCart();
+    }
+});
+
 
 // SELECT THE CART DISPLAY
 const cartItems = document.getElementById("cart-items");
 const cartTotal = document.getElementById("cart-total");
 const cartCount = document.getElementById("cart-count");
 
-// ADD FOOD TO CART
-cartButtons.forEach(function(button) {
-    button.addEventListener("click", function() {
-
-        const foodName = button.dataset.name;
-        const foodPrice = Number(button.dataset.price);
-
-        const existingItem = cart.find(function(item) {
-            return item.name === foodName;
-        });
-
-        if (existingItem) {
-            existingItem.quantity++;
-        } else {
-            cart.push({
-                name: foodName,
-                price: foodPrice,
-                quantity: 1
-            });
-        }
-
-        displayCart();
-    });
-});
 
 // DISPLAY CART ITEMS
 
@@ -112,9 +117,10 @@ function removeItem(index) {
 }
 
 // CHECKOUT FORM
+// CHECKOUT FORM
 const checkoutForm = document.getElementById("checkout-form");
 
-checkoutForm.addEventListener("submit", function(event) {
+checkoutForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     if (cart.length === 0) {
@@ -126,34 +132,50 @@ checkoutForm.addEventListener("submit", function(event) {
     const customerPhone = document.getElementById("customer-phone").value;
     const customerAddress = document.getElementById("customer-address").value;
 
-    let orderSummary = "REXORT RESTAURANT ORDER\n\n";
+    const total = cart.reduce(function(sum, item) {
+        return sum + item.price * item.quantity;
+    }, 0);
 
-    orderSummary += "Customer: " + customerName + "\n";
-    orderSummary += "Phone: " + customerPhone + "\n";
-    orderSummary += "Address: " + customerAddress + "\n\n";
+    const orderData = {
+        customer_name: customerName,
+        customer_phone: customerPhone,
+        delivery_address: customerAddress,
+        total_amount: total,
+        items: cart.map(function(item) {
+            return {
+                menu_item_id: Number(item.id),
+                quantity: item.quantity,
+                unit_price: item.price
+            };
+        })
+    };
 
-    orderSummary += "YOUR MEALS:\n";
+    try {
+        const response = await fetch("/api/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(orderData)
+        });
 
-    let total = 0;
+        const result = await response.json();
 
-    cart.forEach(function(item) {
-        const subtotal = item.price * item.quantity;
+        if (!response.ok) {
+            throw new Error(result.error || "Order submission failed.");
+        }
 
-        total += subtotal;
+        alert("Order placed successfully! Your order number is " + result.order_id);
 
-        orderSummary += item.name + " x " + item.quantity +
-            " = ₦" + subtotal.toLocaleString() + "\n";
-    });
+        cart = [];
+        displayCart();
+        checkoutForm.reset();
 
-    orderSummary += "\nTotal: ₦" + total.toLocaleString();
-alert(orderSummary + "\n\nThank you for ordering from Rexort Restaurant!");
-
-cart = [];
-displayCart();
-checkoutForm.reset();
-    
+    } catch (error) {
+        console.error("Order error:", error);
+        alert("Unable to place your order: " + error.message);
+    }
 });
-
 // CLEAR CART
 const clearCartButton = document.getElementById("clear-cart");
 
@@ -193,4 +215,51 @@ filterButtons.forEach(function(button) {
         button.classList.add("active");
     });
 });
+
+
+// Load menu items from our Express backend
+async function loadMenu() {
+    const menuContainer = document.getElementById("menu-container");
+
+    try {
+        const response = await fetch("/api/menu");
+
+        if (!response.ok) {
+            throw new Error("Failed to load menu");
+        }
+
+        const menuItems = await response.json();
+
+        menuContainer.innerHTML = "";
+
+        menuItems.forEach((item) => {
+            const menuCard = document.createElement("div");
+            menuCard.classList.add("menu-card");
+           menuCard.dataset.id = item.id;
+            menuCard.innerHTML = `
+                <div class="food-image">
+                    <img src="${item.image_url}" alt="${item.name}">
+                </div>
+
+                <h3>${item.name}</h3>
+                <p>${item.description || ""}</p>
+                <span>₦${Number(item.price).toLocaleString("en-NG")}</span>
+
+                <button class="add-to-cart"
+                    data-name="${item.name}"
+                    data-price="${item.price}">
+                    Add to Cart
+                </button>
+            `;
+
+            menuContainer.appendChild(menuCard);
+        });
+
+    } catch (error) {
+        console.error("Menu loading error:", error);
+        menuContainer.innerHTML = "<p>Unable to load menu. Please try again.</p>";
+    }
+}
+
+loadMenu();
 

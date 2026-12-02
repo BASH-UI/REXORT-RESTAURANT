@@ -148,13 +148,13 @@ header {
     background-color: #f7eee4;
 }
 
-.menu-container {
+ .menu-container {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 20px;
 }
 
-.menu-card {
+ .menu-card {
     background-color: #fff;
     padding: 20px;
     border-radius: 15px;
@@ -300,7 +300,6 @@ footer {
         display: flex;
     }
 }
-
 .food-image img {
     width: 100%;
     height: 200px;
@@ -450,3 +449,4 @@ footer {
     background-color: #c66b45;
     color: white;
 }
+
