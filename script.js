@@ -165,8 +165,12 @@ checkoutForm.addEventListener("submit", async function(event) {
             throw new Error(result.error || "Order submission failed.");
         }
 
-        alert("Order placed successfully! Your order number is " + result.order_id);
+        const orderMessage = document.getElementById("order-message");
 
+orderMessage.textContent =
+    "Your order has been placed successfully! Your order number is " + result.order_id;
+
+orderMessage.style.color = "green";
         cart = [];
         displayCart();
         checkoutForm.reset();
